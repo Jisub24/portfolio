@@ -1,0 +1,840 @@
+:root {
+  --bg: #0a0a0a;
+  --bg-muted: #111111;
+  --bg-card: #181818;
+  --text: #ffffff;
+  --text-sub: #dcdfe3;
+  --text-faint: #9aa1ac; /* 번호, 항목 이름 */
+  --text-dark: #0a0a0a; /* 밝은 배경 위 글씨 */
+  --line: #333333;
+  --line-bright: #6b6b6b;
+  --point: #4ade80; /* 커서를 올렸을 때 */
+  --gradient: linear-gradient(90deg, #4ade80, #15803d); /* 큰 제목 밑 막대 */
+  --radius: 12px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  scroll-padding-top: 64px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  font-weight: 300; /* 문장은 얇게, 제목은 굵게 해서 구분한다 */
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul {
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--point);
+  outline-offset: 3px;
+}
+
+/* 스크롤하면 아래에서 올라오며 나타나는 효과 (components/Reveal.tsx) */
+.reveal {
+  opacity: 0;
+  transform: translateY(var(--rise, 60px));
+}
+.reveal-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* 인쇄·PDF 저장, 자바스크립트가 꺼진 환경, 움직임 줄이기 설정에서는 바로 보여준다 */
+@media print, (scripting: none), (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* Header */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(10, 10, 10, 0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.header-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 56px;
+  gap: 16px;
+}
+.logo {
+  font-weight: 700;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.logo:hover {
+  color: var(--point);
+}
+.nav {
+  display: flex;
+  gap: 28px;
+  overflow-x: auto;
+  font-size: 15px;
+}
+.nav a {
+  color: var(--text-faint);
+  font-weight: 400;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.nav a:hover {
+  color: var(--point);
+}
+
+/* Intro */
+/* 첫 화면을 꽉 채워 About me가 스크롤해야 보이게 한다 (57px은 위쪽 메뉴 높이) */
+.intro {
+  display: flex;
+  align-items: center;
+  min-height: calc(100vh - 57px);
+  min-height: calc(100svh - 57px); /* 휴대폰 주소창을 뺀 높이 */
+  padding: 80px 0;
+  /* 화면 전체의 은은한 초록빛. 첫 번째 숫자 0.13을 키우면 진해진다 */
+  background: radial-gradient(
+    ellipse var(--glow-width, 100%) 90% at 50% 45%,
+    rgba(74, 222, 128, 0.13),
+    rgba(74, 222, 128, 0.065) 40%,
+    transparent 80%
+  );
+}
+.intro .container {
+  width: 100%;
+}
+.intro-greeting {
+  color: var(--text-faint);
+  font-size: clamp(18px, 2.5vw, 22px);
+  font-weight: 400;
+}
+/* 첫 줄은 역할, 둘째 줄은 이름. 아래 섹션 제목(40px)보다 커야 한다 */
+.intro-title {
+  margin: 12px 0 24px;
+  font-size: clamp(30px, 6.4vw, 60px);
+  font-weight: 800;
+  line-height: 1.25;
+}
+.intro-title > span {
+  display: block;
+}
+.intro-title strong {
+  color: var(--point);
+  font-weight: inherit;
+}
+.intro-text {
+  max-width: 560px;
+  color: var(--text-sub);
+  font-size: 18px;
+}
+.intro-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
+}
+.intro-links {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 24px;
+  color: var(--text-faint);
+  font-size: 14px;
+}
+.intro-links a {
+  transition: color 0.2s;
+}
+.intro-links a:hover {
+  color: var(--point);
+}
+.intro-links a + a {
+  margin-left: 16px;
+  padding-left: 16px;
+  border-left: 1px solid var(--line-bright);
+}
+/* 보조 버튼(연락하기): 테두리만, 마우스를 올리면 테두리와 글씨가 초록 */
+.intro-button {
+  display: inline-block;
+  padding: 13px 24px;
+  border-radius: 999px;
+  border: 1px solid var(--line-bright);
+  font-size: 16px;
+  font-weight: 400;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.intro-button:hover {
+  border-color: var(--point);
+  color: var(--point);
+}
+/* 주 버튼(프로젝트 보기): 초록으로 채우고, 마우스를 올리면 화살표가 오른쪽으로 */
+.intro-button-primary {
+  background: var(--point);
+  border-color: var(--point);
+  color: var(--text-dark);
+  font-weight: 600;
+}
+.intro-button-primary:hover {
+  background: #86efac;
+  border-color: #86efac;
+  color: var(--text-dark);
+}
+.intro-arrow {
+  display: inline-block;
+  transition: transform 0.2s;
+}
+.intro-button-primary:hover .intro-arrow {
+  transform: translateX(4px);
+}
+
+/* Section */
+.section {
+  padding: 80px 0;
+}
+.section-muted {
+  background: var(--bg-muted);
+}
+.section-head {
+  text-align: center;
+  margin-bottom: 48px;
+}
+.section-title {
+  display: inline-block;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.section-title::after {
+  content: "";
+  display: block;
+  height: 7px;
+  margin: 10px -4px 0;
+  background: var(--gradient);
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+/* About */
+/* 항목 4개를 2개씩 두 줄로 놓는다. 좁은 화면은 아래에서 한 줄에 하나 */
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.about-item {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+.about-icon {
+  flex-shrink: 0;
+}
+.about-label {
+  font-weight: 700;
+  transition: color 0.2s;
+}
+.about-item:hover .about-label {
+  color: var(--point);
+}
+.about-value {
+  color: var(--text-sub);
+}
+.about-text {
+  display: grid;
+  gap: 24px;
+  margin-top: 48px;
+  padding-top: 48px;
+  border-top: 1px solid var(--line);
+  color: var(--text-sub);
+  line-height: 1.8;
+}
+.about-text strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Skills */
+.skills-card {
+  display: grid;
+  gap: 28px;
+  padding: 32px;
+}
+.skill-row {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 16px;
+  align-items: center;
+}
+.skill-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.skill-icon {
+  flex-shrink: 0;
+}
+.skill-category {
+  font-size: 18px;
+}
+.certificate-notes {
+  margin-top: 20px;
+  color: var(--text-faint);
+  font-size: 14px;
+}
+.certificate-notes li {
+  display: inline;
+}
+.certificate-notes li + li::before {
+  content: "|";
+  margin: 0 12px;
+}
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tag {
+  padding: 5px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  transition: box-shadow 0.2s;
+}
+.tag:hover {
+  box-shadow:
+    0 0 0 2px var(--bg-card),
+    0 0 0 4px var(--point);
+}
+.tag-dark-text {
+  color: var(--text-dark);
+}
+
+/* Projects */
+.container-wide {
+  max-width: 1200px;
+}
+.project-list {
+  display: grid;
+  gap: 140px;
+}
+/* 다음 프로젝트는 다른 요소보다 더 아래에서 올라온다 */
+.project-reveal {
+  --rise: 120px;
+}
+.project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px 56px;
+  align-items: start;
+}
+.project-title {
+  grid-column: 1 / -1;
+  font-size: 36px;
+  line-height: 1.3;
+}
+.project-index {
+  margin-right: 6px;
+  color: var(--point);
+}
+.project-text {
+  display: grid;
+  gap: 20px;
+}
+.project-role {
+  color: var(--point);
+  font-weight: 500;
+}
+.project-info {
+  display: grid;
+  gap: 18px;
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid var(--text-sub);
+}
+.project-row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 16px;
+}
+.project-row > dt {
+  font-weight: 700;
+}
+.project-bullets {
+  display: grid;
+  gap: 4px;
+  list-style: disc;
+  padding-left: 18px;
+}
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 36px;
+}
+.project-links a,
+.project-links button {
+  min-width: 200px;
+  padding: 12px 24px;
+  border: 1px solid var(--point);
+  border-radius: 4px;
+  font-weight: 700;
+  text-align: center;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+/* Contact의 메일 복사 버튼을 링크와 같은 모양으로 맞춘다 */
+.project-links button {
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+.project-links a:hover,
+.project-links button:hover {
+  background: var(--point);
+  color: var(--text-dark);
+}
+
+/* 문제 해결: 제목을 누르면 펼쳐진다 */
+.problem-list {
+  display: grid;
+  gap: 10px;
+}
+/* 왼쪽 '문제 해결' 글자를 첫 번째 제목과 같은 높이에 맞춘다 */
+@media (min-width: 641px) {
+  .project-row:has(.problem-list) > dt {
+    padding-top: 11px;
+  }
+}
+.problem {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-card);
+}
+.problem summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: 600; /* 펼친 내용보다 굵게 해서 제목과 구분한다 */
+  cursor: pointer;
+  list-style: none;
+  transition: color 0.2s;
+}
+.problem summary::-webkit-details-marker {
+  display: none;
+}
+.problem summary::after {
+  content: "";
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border: solid var(--point);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.problem[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.problem summary:hover {
+  color: var(--point);
+}
+/* 펼친 내용: 제목 아래 구분선을 긋고, 글씨는 제목보다 살짝 흐리게 */
+.problem-body {
+  display: grid;
+  gap: 14px;
+  padding: 14px 14px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--text-sub);
+  font-size: 15px;
+}
+.problem-body dt {
+  color: var(--text-faint);
+  font-size: 13px;
+  font-weight: 700;
+}
+.problem-body ul {
+  list-style: disc;
+  padding-left: 18px;
+}
+
+/* 사진 슬라이드 (components/ImageSlider.tsx) */
+.slider {
+  min-width: 0;
+}
+.slider-stage {
+  position: relative;
+}
+.slider-track {
+  position: relative;
+  display: flex;
+  gap: 20px;
+  padding: 0 14%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+.slide {
+  position: relative;
+  flex: 0 0 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--bg-card);
+  opacity: 0.35;
+  scroll-snap-align: center;
+  transition: opacity 0.3s;
+}
+.slide-current {
+  opacity: 1;
+}
+/* 2장이면 나란히 놓는다 */
+.slide-images {
+  container-type: inline-size; /* 아래 cqw(이 칸 너비의 1%)를 쓰기 위해 */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.slide-images img {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  max-height: 560px;
+}
+/* 2장일 때는 모든 사진의 높이를 똑같이 맞춘다.
+   1.16 = 세로로 긴 휴대폰 화면 2장의 (너비 ÷ 높이) 합에 여유를 더한 값. 넘치면 사진을 자르지 않고 줄인다 */
+.slide-images img:not(:only-child) {
+  width: auto;
+  height: min(560px, calc((100cqw - 12px) / 1.16));
+  max-width: calc(50% - 6px);
+  object-fit: contain;
+}
+/* 사진이 가운데로 오면 어둡게 시작해 밝아지고, 설명이 내려오며 나타났다 사라진다 */
+.slide-caption {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(100% - 40px);
+  margin: 0;
+  color: #fff;
+  font-size: 28px;
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.slide-play .slide-caption {
+  animation: slide-caption 3s ease;
+}
+.slide-play .slide-images img {
+  animation: slide-image 4s ease;
+}
+@keyframes slide-caption {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -80%);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -60%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+}
+/* 설명이 나와 있는 동안(앞 절반)은 어둡게 두어 흰 글씨가 잘 보이게 한다 */
+@keyframes slide-image {
+  0% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.slide-empty {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 6 / 5;
+  color: var(--text-faint);
+}
+.slider-arrow {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--point);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.slider-prev {
+  left: 2%;
+}
+.slider-next {
+  right: 2%;
+}
+.slider-dots {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+.slider-dots button {
+  padding: 6px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.slider-dots button::before {
+  content: "";
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--line-bright);
+  transition: background-color 0.2s;
+}
+.slider-dots button[aria-current="true"]::before {
+  background: var(--point);
+}
+/* 애니메이션 끄기 버튼. 오른쪽 끝을 사진 영역 전체의 오른쪽 끝에 맞춘다 */
+.slider-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+.slider-motion {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-faint);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+.slider-motion:hover {
+  border-color: var(--point);
+  color: var(--point);
+}
+/* 애니메이션을 끈 상태: 자동 넘김(ImageSlider.tsx)과 사진 효과를 멈추고, 설명 문구만 나왔다 사라진다 */
+.slider-calm .slider-track {
+  scroll-behavior: auto;
+}
+.slider-calm .slide {
+  transition: none;
+}
+.slider-calm .slide-play .slide-images img {
+  animation: none;
+}
+/* 사진을 어둡게 깔지 않으므로, 밝은 화면 위에서도 읽히게 문구 뒤에 반투명 배경을 깐다 */
+.slider-calm .slide-caption {
+  width: max-content;
+  max-width: calc(100% - 40px);
+  padding: 8px 20px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.7);
+  text-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* 이미 움직임이 꺼져 있으므로 버튼이 필요 없다 */
+  .slider-toolbar {
+    display: none;
+  }
+  .slider-track {
+    scroll-behavior: auto;
+  }
+  /* 움직이는 효과 대신 설명을 사진 아래쪽에 계속 띄워 둔다 */
+  .slide-play .slide-caption,
+  .slide-play .slide-images img {
+    animation: none;
+  }
+  .slide-caption {
+    top: auto;
+    bottom: 12px;
+    opacity: 1;
+    transform: translateX(-50%);
+    font-size: 16px;
+  }
+}
+
+/* 좁은 화면: 제목 → 사진 → 내용 순서로 쌓는다 */
+@media (max-width: 900px) {
+  .project-list {
+    gap: 96px;
+  }
+  .project {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .project-title {
+    font-size: 28px;
+  }
+  .slider {
+    order: 1;
+  }
+  .project-content {
+    order: 2;
+  }
+}
+
+/* Experience */
+.timeline {
+  display: grid;
+  gap: 40px;
+  margin-left: 8px;
+  padding-left: 32px;
+  border-left: 1px solid var(--line-bright);
+}
+.timeline-item {
+  position: relative;
+}
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -38px;
+  top: 6px;
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--point);
+  border-radius: 50%;
+  background: var(--bg);
+  transition: background-color 0.2s;
+}
+.timeline-item:hover::before {
+  background: var(--point);
+}
+.timeline-period {
+  color: var(--text-sub);
+  font-size: 14px;
+}
+.timeline-title {
+  margin: 4px 0 6px;
+  font-size: 20px;
+}
+.timeline-name {
+  color: var(--point);
+}
+
+/* Contact */
+.contact-links {
+  justify-content: center;
+  margin-top: 0;
+}
+/* 아이콘과 글자를 한 줄 가운데에 나란히 둔다 */
+.contact-links a,
+.contact-links button {
+  min-width: 240px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.contact-links svg {
+  flex-shrink: 0;
+}
+
+.footer {
+  padding: 32px 0;
+  text-align: center;
+  color: var(--text-sub);
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .section-title {
+    font-size: 32px;
+  }
+  .logo {
+    display: none;
+  }
+  .intro {
+    --glow-width: 100%;
+  }
+  .nav {
+    gap: 12px;
+    font-size: 14px;
+  }
+  .about-grid {
+    grid-template-columns: 1fr;
+  }
+  .skill-row,
+  .project-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .skills-card {
+    padding: 24px;
+  }
+  .skill-row {
+    gap: 12px;
+  }
+  .certificate-notes li {
+    display: block;
+  }
+  .certificate-notes li + li::before {
+    content: none;
+  }
+  .slide-caption {
+    font-size: 21px;
+  }
+}
