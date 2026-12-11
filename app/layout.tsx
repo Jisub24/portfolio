@@ -5,6 +5,8 @@ import "./globals.css";
 import { profile } from "@/data/profile";
 
 export const metadata: Metadata = {
+  // 카카오톡 등 링크 미리보기는 공유 이미지(app/opengraph-image.png)를 전체 주소로 읽는다
+  metadataBase: new URL("https://jisub-portfolio.vercel.app"),
   title: `${profile.name} 포트폴리오`,
   description: profile.intro,
 };
